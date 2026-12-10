@@ -1,0 +1,29 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environment to deploy to
+        type: choice
+        options: [staging, production]
+        default: staging
+      simulate_failure:
+        description: Fail the deploy step (demo)
+        type: boolean
+        default: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke test
+        run: node -e "const { orderTotal } = require('./src/checkout'); if (orderTotal([{ price: 2, quantity: 3 }]) !== 6) process.exit(1)"
+      - name: Deploy
+        run: |
+          if [ "${{ inputs.simulate_failure }}" = "true" ]; then
+            echo "Payment provider health check failed after rollout"; exit 1
+          fi
+          echo "Deployed to ${{ inputs.environment }}"
