@@ -20,7 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Smoke test
-        run: node -e "const { orderTotal } = require('./src/checkout'); if (orderTotal([{ price: 2, quantity: 3 }]) !== 6) process.exit(1)"
+        run: |
+          node -e "const { orderTotal } = require('./src/checkout'); if (orderTotal([{ price: 2, quantity: 3 }]) !== 6) process.exit(1)"
       - name: Deploy
         run: |
           if [ "${{ inputs.simulate_failure }}" = "true" ]; then
